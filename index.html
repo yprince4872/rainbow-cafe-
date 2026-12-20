@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rainbow Cafe & Restaurant</title>
+    <meta
+      name="claude:search"
+      content="Restaurant QR code menu and WhatsApp ordering web app. Customers scan a table QR, browse the menu, fill a cart and send the order to WhatsApp. An admin panel manages food, categories, settings and printable table QR codes. Dark brown, cream and orange theme."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style>
+      :root {
+        --b: #3b2314;
+        --c: #fff6e5;
+        --o: #e8731a;
+        --w: #fff;
+        --g: #7a6a5d;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--c);
+        color: var(--b);
+        font:
+          15px/1.4 Georgia,
+          "Segoe UI",
+          sans-serif;
+      }
+      .hd {
+        background: var(--b);
+        color: var(--c);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 7px 10px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .hd div {
+        flex: 1;
+        min-width: 0;
+      }
+      .hd small {
+        display: block;
+        opacity: 0.7;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hd b {
+        font-size: 16px;
+      }
+      .lg {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--o);
+        display: grid;
+        place-items: center;
+        object-fit: cover;
+        font-size: 22px;
+      }
+      .tb {
+        background: var(--o);
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .tb select {
+        border: 0;
+        background: none;
+        color: #fff;
+        font-weight: 700;
+      }
+      .tb option {
+        color: #000;
+      }
+      .wrap {
+        max-width: 1000px;
+        margin: auto;
+        padding: 8px 8px 80px;
+      }
+      .in {
+        width: 100%;
+        padding: 8px 12px;
+        border: 2px solid #e6d5bb;
+        border-radius: 12px;
+        font: inherit;
+        background: #fff;
+        margin-bottom: 6px;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 4px 0 8px;
+        position: sticky;
+        top: 48px;
+        background: var(--c);
+        z-index: 4;
+      }
+      .chip {
+        white-space: nowrap;
+        border: 0;
+        padding: 5px 12px;
+        border-radius: 20px;
+        background: #fff;
+        color: var(--b);
+        cursor: pointer;
+        font: inherit;
+        box-shadow: 0 1px 3px #0002;
+      }
+      .chip.on {
+        background: var(--o);
+        color: #fff;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 6px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px #3b231422;
+        animation: up 0.25s both;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+      }
+      .im {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        border-radius: 10px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffe2bd, #ffc387);
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+      }
+      .im img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .cb {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.25;
+      }
+      .cb b {
+        font-size: 14px;
+      }
+      .cb p {
+        margin: 0;
+        color: var(--g);
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rt {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+      }
+      .rt .pr {
+        font-size: 14px;
+      }
+      .vd {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid #2a9d3f;
+        border-radius: 3px;
+        position: relative;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      .vd:after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: 50%;
+        background: #2a9d3f;
+      }
+      .vd.nv {
+        border-color: #c0392b;
+      }
+      .vd.nv:after {
+        background: #c0392b;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .pr {
+        font-weight: 700;
+        color: var(--o);
+        font-size: 17px;
+      }
+      .btn {
+        border: 0;
+        background: var(--o);
+        color: #fff;
+        padding: 9px 16px;
+        border-radius: 12px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+      .btn.s {
+        background: var(--b);
+      }
+      .btn.r {
+        background: #c0392b;
+      }
+      .btn.l {
+        background: #e6d5bb;
+        color: var(--b);
+      }
+      .btn.sm {
+        padding: 5px 10px;
+        font-size: 13px;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+      }
+      .qt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qt button {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--b);
+        color: #fff;
+        font-size: 17px;
+        cursor: pointer;
+      }
+      .fab {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        max-width: 600px;
+        margin: auto;
+        background: var(--o);
+        color: #fff;
+        border: 0;
+        border-radius: 16px;
+        padding: 14px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 16px;
+        box-shadow: 0 6px 20px #0004;
+        cursor: pointer;
+        z-index: 6;
+      }
+      .dots {
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 24px;
+        line-height: 1;
+        padding: 2px 6px;
+        cursor: pointer;
+      }
+      .dm {
+        position: absolute;
+        right: 8px;
+        top: 100%;
+        background: #fff;
+        color: var(--b);
+        border-radius: 12px;
+        box-shadow: 0 6px 20px #0005;
+        overflow: hidden;
+        z-index: 30;
+      }
+      .dm[hidden] {
+        display: none;
+      }
+      .dm a {
+        display: block;
+        padding: 12px 20px;
+        color: var(--b);
+        text-decoration: none;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .dm a + a {
+        border-top: 1px solid #eee;
+      }
+      .mo {
+        position: fixed;
+        inset: 0;
+        background: #000a;
+        z-index: 20;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .mo[hidden] {
+        display: none;
+      }
+      .bx {
+        background: var(--c);
+        width: 100%;
+        max-width: 560px;
+        max-height: 92vh;
+        overflow: auto;
+        border-radius: 22px 22px 0 0;
+        padding: 18px;
+        animation: up 0.25s;
+      }
+      @media (min-width: 600px) {
+        .mo {
+          align-items: center;
+        }
+        .bx {
+          border-radius: 22px;
+        }
+      }
+      .bx h3 {
+        margin: 0 0 10px;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 13px;
+        margin: 10px 0 3px;
+      }
+      .bx .in {
+        margin: 0;
+      }
+      .li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px dashed #d9c6a8;
+      }
+      .tot {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 10px 0;
+      }
+      #toast {
+        position: fixed;
+        top: 70px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--b);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 12px;
+        z-index: 50;
+        display: none;
+        max-width: 90%;
+      }
+      .err {
+        color: #c0392b;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .ad {
+        max-width: 1100px;
+        margin: auto;
+        padding: 14px;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        margin-bottom: 14px;
+      }
+      .st {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+      }
+      .st div {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+        text-align: center;
+      }
+      .st b {
+        font-size: 30px;
+        color: var(--o);
+        display: block;
+      }
+      .tbl {
+        background: #fff;
+        border-radius: 14px;
+        padding: 6px 12px;
+        margin-top: 10px;
+      }
+      .qg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .qc {
+        background: #fff;
+        border-radius: 16px;
+        padding: 12px;
+        text-align: center;
+      }
+      .qc .q {
+        display: grid;
+        place-items: center;
+      }
+      .qc .q img,
+      .qc .q canvas {
+        width: 160px !important;
+        height: 160px !important;
+      }
+      .login {
+        max-width: 340px;
+        margin: 12vh auto;
+        background: #fff;
+        padding: 24px;
+        border-radius: 20px;
+        text-align: center;
+      }
+      .in,
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      @media print {
+        .hd,
+        .tabs,
+        .noprint,
+        .adm,
+        #toast {
+          display: none !important;
+        }
+        body {
+          background: #fff;
+        }
+        .qc {
+          break-inside: avoid;
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+      }
+    .sz{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+</style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="mo" class="mo" hidden></div>
+    <div id="toast"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+    /* Chhote naam ka matlab:
+         appData = poora data (shop settings + menu)    shop = restaurant ki settings
+         tableNo = customer ka table number             cart = {item id: quantity}
+         adminTab = admin ka khula hua tab              codeMenu = MENU text se bana menu */
+      const STORAGE_KEY = "rqm_v1",
+        $ = (s) => document.querySelector(s),
+        pad = (n) => String(n).padStart(2, "0");
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      /* ============ MENU: yahan edit karo (ek line = ek item) ============
+   Format:  Naam | Category | Price | veg ya nonveg | Description | Emoji
+   - Nayi category ke liye bas naya category naam likh do, apne aap ban jayegi.
+   - Description aur Emoji optional hain.
+   - Half/Full plate ke liye price me 2 rate likho: 90/150 (pehla Half, doosra Full). Ek hi rate likhoge to plate option nahi aayega.
+   - Line ke shuru me # laga do to wo item menu se hat jayega.
+   - Category ka order wahi hoga jis order me wo pehli baar likhi gayi hai. */
+      const MENU = `
+Paneer Tikka | Starters | 90/150 | veg | Smoky tandoori paneer cubes | 🧀
+Chicken 65 | Starters | 100/180 | nonveg | Spicy crispy fried chicken bites | 🍗
+Dal Makhani | Main Course | 210/280 | veg | Slow-cooked black lentils in butter | 🍲
+Butter Chicken | Main Course | 280/350 | nonveg | Creamy tomato gravy with tender chicken | 🍛
+Veg Hakka Noodles | Chinese | 140 | veg | Wok-tossed noodles with crunchy veggies | 🍜
+Chilli Chicken | Chinese | 220 | nonveg | Indo-Chinese chicken in spicy sauce | 🌶️
+Masala Dosa | South Indian | 120 | veg | Crisp dosa with potato masala, sambar | 🥞
+Veg Burger | Fast Food | 99 | veg | Crispy patty, cheese and fresh veggies | 🍔
+Cold Coffee | Beverages | 100| veg | Thick, chilled and creamy | 🥤
+Gulab Jamun | Desserts | 70 | veg | Soft milk dumplings in rose syrup | 🍮
+`;
+      /* Restaurant ki default settings (baad me Admin > Settings se bhi badal sakte ho) */
+      const def = {
+        s: {
+          name: "Rainbow Cafe & Restaurant",
+          logo: "",
+          whatsApp: "7248315496",
+          addr: "Main Road, Moradabad",
+          phone: "+91 7248315496",
+          // Admin login: mobile number + password (yahan apna number aur password likho)
+          adminPhone: "7248315496",
+          pass: "admin123",
+          tables: 10,
+          base: "",
+        },
+      };
+      // MENU text ko padhkar items aur categories banata hai
+      function parseMenu() {
+        const items = [],
+          cats = [],
+          bad = [];
+        MENU.split("\n").forEach((ln) => {
+          ln = ln.trim();
+          if (!ln || ln[0] === "#") return;
+          const a = ln.split("|").map((x) => x.trim());
+          const rates = (a[2] || "").split("/").map(parseFloat);
+          const p = rates[rates.length - 1];
+          const h = rates.length === 2 ? rates[0] : 0;
+          const badRate = !(p > 0) || rates.length > 2 || (rates.length === 2 && !(h > 0 && h < p));
+          if (a.length < 4 || !a[0] || !a[1] || badRate) {
+            bad.push(ln.slice(0, 35));
+            return;
+          }
+          if (!cats.includes(a[1])) cats.push(a[1]);
+          items.push({
+            id: "m" + items.length,
+            n: a[0],
+            c: a[1],
+            p,
+            h,
+            v: /^(veg|v|1)$/i.test(a[3]) ? 1 : 0,
+            d: a[4] || "",
+            e: a[5] || "🍽️",
+            a: 1,
+            img: "",
+          });
+        });
+        return { items, cats, bad };
+      }
+      const codeMenu = parseMenu();
+      // Admin ke edits hatakar code wale menu par wapas le jaata hai
+      function resetMenu() {
+        askConfirm("Menu ko code wale menu par wapas laayein? Admin me kiye edits hat jayenge.", () => {
+          appData.cats = [...codeMenu.cats];
+          appData.items = JSON.parse(JSON.stringify(codeMenu.items));
+          save();
+          showFoodTab();
+          toast("Menu reset ho gaya");
+        });
+      }
+      let appData;
+      try {
+        appData = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {}
+      appData = appData || {};
+      appData.s = Object.assign({}, def.s, appData.s);
+      if (!appData.custom) {
+        appData.cats = [...codeMenu.cats];
+        appData.items = JSON.parse(JSON.stringify(codeMenu.items));
+      }
+      const save = () => {
+        appData.custom =
+          JSON.stringify(appData.items) !== JSON.stringify(codeMenu.items) ||
+          JSON.stringify(appData.cats) !== JSON.stringify(codeMenu.cats)
+            ? 1
+            : 0;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {
+          toast("Storage full — use smaller images");
+        }
+      };
+      let shop,
+        tableNo = "",
+        searchText = "",
+        activeCategory = "",
+        cart = {},
+        customerName = "",
+        cookingNote = "",
+        adminTab = "dash",
+        pendingImage = null;
+      // Chhota sa message screen par dikhata hai
+      function toast(m) {
+        const t = $("#toast");
+        t.textContent = m;
+        t.style.display = "block";
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => (t.style.display = "none"), 2800);
+      }
+      // Popup (modal) kholta hai
+      function openModal(h) {
+        const m = $("#mo");
+        m.innerHTML = "<div class=bx>" + h + "</div>";
+        m.hidden = false;
+      }
+      const closeModal = () => {
+        $("#mo").hidden = true;
+      };
+      $("#mo").onclick = (e) => {
+        if (e.target.id === "mo") closeModal();
+      };
+      // "Kya aap sure hain?" wala popup
+      function askConfirm(msg, fn) {
+        window._f = fn;
+        openModal(
+          `<h3>Please confirm</h3><p>${msg}</p><div class=row><button class="btn l" onclick="closeModal()">Cancel</button><button class="btn" onclick="closeModal();_f()">Yes, continue</button></div>`,
+        );
+      }
+      const logoHtml = () =>
+        shop.logo ? `<img class=lg src="${esc(shop.logo)}" alt="">` : "<span class=lg>🍽️</span>";
+      const pictureHtml = (i) => (i.img ? `<img src="${esc(i.img)}" alt="">` : esc(i.e || "🍽️"));
+      // Link ke hisaab se page chunta hai: #admin = admin, #table-05 = customer menu
+      function handleRoute() {
+        shop = appData.s;
+        const h = location.hash.slice(1);
+        window.scrollTo(0, 0);
+        if (h === "admin") showAdminPage();
+        else {
+          const m = h.match(/^table-(\d+)$/);
+          showMenuPage(m ? pad(+m[1]) : "");
+        }
+      }
+      addEventListener("hashchange", handleRoute);
+
+      /* ---------- CUSTOMER ---------- */
+      // Customer ka menu page banata hai
+      function showMenuPage(t) {
+        if (t) tableNo = t;
+        const sel = tableNo
+          ? "Table " + tableNo
+          : "<select onchange=\"tableNo=this.value;toast(tableNo?'Table '+tableNo+' selected':'')\"><option value=\"\">Select table</option>" +
+            Array.from(
+              { length: +shop.tables || 0 },
+              (_, i) => `<option value="${pad(i + 1)}">Table ${pad(i + 1)}</option>`,
+            ).join("") +
+            "</select>";
+        $("#app").innerHTML =
+          `<header class=hd>${logoHtml()}<div><b>${esc(shop.name)}</b><small>${esc(shop.addr)} · ${esc(shop.phone)}</small></div><span class=tb id=tb>${sel}</span><button class=dots onclick="toggleDotsMenu()" aria-label="More">⋮</button><nav class=dm id=dm hidden><a href="#admin">🔐 Admin Panel</a><a href="tel:${esc(String(shop.phone).replace(/[^\d+]/g, ""))}">📞 Call Restaurant</a></nav></header>
+ <div class=wrap><input class=in id=q placeholder="🔍 Search food..." value="${esc(searchText)}" oninput="searchText=this.value;drawFoodItems()"><div class=chips id=chips></div><div class=grid id=grid></div></div><button class=fab id=fab onclick="openCart()"></button>`;
+        drawCategoryChips();
+        drawFoodItems();
+        updateCartButton();
+      }
+      // Upar category wale buttons (All, Starters...)
+      function drawCategoryChips() {
+        // Pehli category apne aap chuni jaati hai
+        if (!appData.cats.includes(activeCategory)) activeCategory = appData.cats[0];
+        $("#chips").innerHTML = appData.cats
+          .map(
+            (c) =>
+              `<button class="chip ${c === activeCategory ? "on" : ""}" onclick="activeCategory=this.dataset.c;drawCategoryChips();drawFoodItems()" data-c="${esc(c)}">${esc(c)}</button>`,
+          )
+          .join("");
+      }
+      // Search aur category ke hisaab se food items ki list dikhata hai
+      function drawFoodItems() {
+        const q = searchText.toLowerCase();
+        const l = appData.items.filter(
+          (i) =>
+            i.c === activeCategory &&
+            (i.n + " " + i.d).toLowerCase().includes(q),
+        );
+        $("#grid").innerHTML = l.length
+          ? l
+              .map((i) => {
+                // Half/Full wale item me 2 rate aur 2 alag quantity buttons aate hain
+                const sizes = i.h
+                  ? [["h", "Half", i.h], ["f", "Full", i.p]]
+                  : [["", "", i.p]];
+                const rows = sizes
+                  .map(([size, label, price]) => {
+                    const key = size ? i.id + "|" + size : i.id;
+                    const n = cart[key] || 0;
+                    const control = !i.a
+                      ? ""
+                      : n
+                        ? `<span class=qt><button onclick="changeQty('${key}',-1)">−</button><b>${n}</b><button onclick="changeQty('${key}',1)">+</button></span>`
+                        : `<button class="btn sm" onclick="changeQty('${key}',1)">Add</button>`;
+                    return `<div class=sz><span class=pr>${label ? label + " " : ""}₹${price}</span>${control}</div>`;
+                  })
+                  .join("");
+                return `<div class=card><div class=im>${pictureHtml(i)}</div><div class=cb><b><span class="vd ${i.v ? "" : "nv"}"></span>${esc(i.n)}</b><p>${esc(i.d)}</p>${i.a ? "" : "<span class=err>Unavailable</span>"}</div><div class=rt>${rows}</div></div>`;
+              })
+              .join("")
+          : "<p>No food items found.</p>";
+      }
+      // Item ki quantity badhata/ghatata hai (0 hone par cart se hat jaata hai)
+      function changeQty(id, d) {
+        const n = (cart[id] || 0) + d;
+        if (n <= 0) delete cart[id];
+        else cart[id] = n;
+        drawFoodItems();
+        updateCartButton();
+        if (!$("#mo").hidden && $("#cartbox")) openCart();
+      }
+      // Cart ki lines. Key "m3" = normal item, "m3|h" = Half plate, "m3|f" = Full plate
+      const cartLines = () =>
+        Object.keys(cart)
+          .map((key) => {
+            const [id, size] = key.split("|");
+            const i = appData.items.find((x) => x.id === id);
+            if (!i) return null;
+            const half = size === "h";
+            const name = i.n + (size ? (half ? " (Half)" : " (Full)") : "");
+            return { key, i, q: cart[key], price: half ? i.h : i.p, name };
+          })
+          .filter((l) => l && l.price > 0);
+      const cartTotal = () => cartLines().reduce((s, l) => s + l.price * l.q, 0);
+      // Neeche wale cart button ka text update karta hai
+      function updateCartButton() {
+        const f = $("#fab");
+        if (!f) return;
+        const c = cartLines().reduce((s, l) => s + l.q, 0);
+        f.textContent = c
+          ? `🛒 View Cart · ${c} item${c > 1 ? "s" : ""} · ₹${cartTotal()}`
+          : "🛒 Cart is empty";
+      }
+      // Cart popup kholta hai
+      function openCart() {
+        const L = cartLines();
+        if (!L.length) {
+          openModal(
+            '<h3>Your Cart</h3><p>Cart is empty. Add some tasty food!</p><button class=btn onclick="closeModal()">Browse Menu</button>',
+          );
+          return;
+        }
+        openModal(`<div id=cartbox><h3>🛒 Your Order · ${tableNo ? "Table " + tableNo : "No table selected"}</h3>${L.map((l) => `<div class=li><div><b>${esc(l.name)}</b><br><small>₹${l.price} each</small></div><span class=qt><button onclick="changeQty('${l.key}',-1)">−</button><b>${l.q}</b><button onclick="changeQty('${l.key}',1)">+</button></span><b>₹${l.price * l.q}</b><button class="btn r sm" onclick="changeQty('${l.key}',-${l.q})">✕</button></div>`).join("")}
+ <div class=li><span>Subtotal</span><b>₹${cartTotal()}</b></div><div class=tot><span>Grand Total</span><span>₹${cartTotal()}</span></div>
+ <label>Your Name *</label><input class=in value="${esc(customerName)}" oninput="customerName=this.value" placeholder="e.g. Rahul">
+ <label>Table Number *</label><select class=in onchange="setTableLabel(this.value)"><option value="">-- Table chunein --</option>${Array.from({ length: Math.max(+shop.tables || 0, +tableNo || 0) }, (_, i) => `<option value="${pad(i + 1)}" ${pad(i + 1) === tableNo ? "selected" : ""}>Table ${pad(i + 1)}</option>`).join("")}</select>
+ <label>Special Instructions</label><textarea class=in rows=2 oninput="cookingNote=this.value" placeholder="Less spicy, no onion...">${esc(cookingNote)}</textarea>
+ <div class=err id=er></div><div class=row style="margin-top:12px"><button class="btn l" onclick="closeModal()">Add more</button><button class=btn onclick="placeOrder()">Place Order on WhatsApp</button></div></div>`);
+      }
+      // Order bhejne se pehle naam, table aur number check karta hai
+      function placeOrder() {
+        const e = (m) => ($("#er").textContent = m);
+        if (!customerName.trim()) return e("Please enter your name.");
+        if (!tableNo) return e("Please select your table number.");
+        if (!/^\d{8,15}$/.test(String(shop.wa).replace(/\D/g, "")))
+          return e("Restaurant WhatsApp number is not set. Please tell the staff.");
+        askConfirm("Send this order of ₹" + cartTotal() + " to the restaurant on WhatsApp?", sendToWhatsApp);
+      }
+      // Order ka message banakar WhatsApp kholta hai
+      function sendToWhatsApp() {
+        const L = cartLines();
+        const msg = `*NEW RESTAURANT ORDER*\n\nCustomer Name: ${customerName.trim()}\nTable Number: ${tableNo}\n\nOrder Details:\n\n${L.map((l, i) => `${i + 1}. ${l.name} × ${l.q} = ₹${l.price * l.q}`).join("\n")}\n\nTotal Amount: ₹${cartTotal()}\n\nSpecial Instructions: ${cookingNote.trim() || "None"}\n\nPlease confirm this order.`;
+        const url =
+          "https://wa.me/" + String(shop.wa).replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        cart = {};
+        cookingNote = "";
+        drawFoodItems();
+        updateCartButton();
+        openModal(
+          `<h3>✅ Order ready!</h3><p>WhatsApp should have opened with your order. If it didn't, tap below and press Send.</p><a class=btn href="${esc(url)}" target=_blank rel=noopener style="display:inline-block;text-decoration:none">Open WhatsApp</a> <button class="btn l" onclick="closeModal()">Close</button>`,
+        );
+      }
+
+      /* ---------- ADMIN ---------- */
+      const isAdminLoggedIn = () => sessionStorage.getItem("rqa") === "1";
+      // Admin panel (tabs ke saath)
+      function showAdminPage() {
+        if (!isAdminLoggedIn()) {
+          $("#app").innerHTML =
+            `<div class=login><div style="font-size:42px">🔐</div><h2>Admin Login</h2><input class=in id=ph type=tel inputmode=numeric maxlength=10 placeholder="Mobile number" autocomplete=username><input class=in id=pw type=password placeholder="Password" autocomplete=current-password onkeydown="if(event.key==='Enter')adminLogin()"><div class=err id=er></div><br><button class=btn onclick="adminLogin()">Login</button> <a href="#" class=btn style="text-decoration:none;background:#e6d5bb;color:#3b2314">Back to Menu</a></div>`;
+          return;
+        }
+        const tabList = [
+          ["dash", "📊 Dashboard"],
+          ["food", "🍛 Food"],
+          ["cats", "🗂 Categories"],
+          ["qr", "🔳 QR Codes"],
+          ["set", "⚙️ Settings"],
+        ];
+        $("#app").innerHTML =
+          `<header class=hd>${logoHtml()}<div><b>${esc(shop.name)} · Admin</b></div><button class="btn sm l" onclick="sessionStorage.removeItem('rqa');showAdminPage()">Logout</button></header><div class=ad><div class=tabs>${tabList.map((t) => `<button class="chip ${adminTab === t[0] ? "on" : ""}" onclick="adminTab='${t[0]}';showAdminPage()">${t[1]}</button>`).join("")}<a class="chip" href="#" style="text-decoration:none">👁 View Menu</a></div><div id=pane></div></div>`;
+        ({
+          dash: showDashboard,
+          food: showFoodTab,
+          cats: showCategoryTab,
+          qr: showQrTab,
+          set: showSettingsTab,
+        })[adminTab]();
+      }
+      // Admin password check karta hai
+      function adminLogin() {
+        // Mobile number ke aakhri 10 digit aur password dono match hone chahiye
+        const last10 = (x) => String(x).replace(/\D/g, "").slice(-10);
+        if (last10($("#ph").value) === last10(shop.adminPhone) && $("#pw").value === shop.pass) {
+          sessionStorage.setItem("rqa", "1");
+          showAdminPage();
+        } else $("#er").textContent = "Mobile number ya password galat hai.";
+      }
+      // Admin: ginti wala dashboard
+      function showDashboard() {
+        $("#pane").innerHTML =
+          `<div class=st><div><b>${appData.items.length}</b>Menu items</div><div><b>${appData.items.filter((i) => i.a).length}</b>Available</div><div><b>${appData.cats.length}</b>Categories</div><div><b>${shop.tables}</b>Tables</div></div><div class=tbl><p><b>WhatsApp:</b> ${esc(shop.wa) || "<span class=err>not set</span>"}<br><b>Address:</b> ${esc(shop.addr)}<br><b>Phone:</b> ${esc(shop.phone)}</p><button class=btn onclick="adminTab='food';showAdminPage();openFoodForm()">+ Add Food</button> <button class="btn s" onclick="adminTab='qr';showAdminPage()">Generate QR Codes</button></div>`;
+      }
+      // Admin: food ki list
+      function showFoodTab() {
+        $("#pane").innerHTML =
+          `<button class=btn onclick="openFoodForm()">+ Add New Food</button> <button class="btn l" onclick="resetMenu()">↺ Code wale menu par reset</button><p><small>Menu permanent badalna ho to file ke MENU section me line add/edit karein. Yahan ke edits sirf isi browser me rehte hain.</small></p><div class=tbl>${appData.items.map((i) => `<div class=li><div style="flex:1"><b><span class="vd ${i.v ? "" : "nv"}"></span>${esc(i.n)}</b> <small>· ${esc(i.c)} · ${i.h ? "Half ₹" + i.h + " · Full ₹" + i.p : "₹" + i.p}</small></div><button class="btn sm ${i.a ? "" : "l"}" onclick="toggleAvailable('${i.id}')">${i.a ? "Available" : "Unavailable"}</button><button class="btn sm s" onclick="openFoodForm('${i.id}')">Edit</button><button class="btn sm r" onclick="deleteFood('${i.id}')">Delete</button></div>`).join("") || "<p>No items yet.</p>"}</div>`;
+      }
+      // Item ko Available/Unavailable karta hai
+      function toggleAvailable(id) {
+        const i = appData.items.find((x) => x.id === id);
+        i.a = i.a ? 0 : 1;
+        save();
+        showFoodTab();
+      }
+      // Item delete karta hai (pehle confirm puchta hai)
+      function deleteFood(id) {
+        const i = appData.items.find((x) => x.id === id);
+        askConfirm('Delete "' + esc(i.n) + '" permanently?', () => {
+          appData.items = appData.items.filter((x) => x.id !== id);
+          save();
+          showFoodTab();
+          toast("Item deleted");
+        });
+      }
+      // Food add/edit karne ka form
+      function openFoodForm(id) {
+        const i = appData.items.find((x) => x.id === id) || {
+          n: "",
+          c: appData.cats[0],
+          p: "",
+          h: "",
+          v: 1,
+          d: "",
+          e: "🍽️",
+          a: 1,
+          img: "",
+        };
+        pendingImage = i.img;
+        window._id = id;
+        openModal(`<h3>${id ? "Edit" : "Add"} Food</h3><label>Name *</label><input class=in id=fn value="${esc(i.n)}"><label>Category *</label><select class=in id=fc>${appData.cats.map((c) => `<option ${c === i.c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+ <label>Full plate / normal price (₹) *</label><input class=in id=fp type=number min=1 value="${i.p}"><label>Half plate price (₹) - optional, khaali chhodo to half option nahi aayega</label><input class=in id=fh type=number min=1 value="${i.h || ""}"><label>Type</label><select class=in id=fv><option value=1 ${i.v ? "selected" : ""}>Veg</option><option value=0 ${i.v ? "" : "selected"}>Non-Veg</option></select>
+ <label>Description</label><textarea class=in id=fd rows=2>${esc(i.d)}</textarea><label>Emoji (used if no image)</label><input class=in id=fe value="${esc(i.e)}"><label>Food image</label><input type=file id=ff accept="image/*" class=in onchange="uploadImage(this,v=>{pendingImage=v;toast('Image ready')})">
+ <label><input type=checkbox id=fa ${i.a ? "checked" : ""}> Available</label><div class=err id=er></div><div class=row style="margin-top:12px"><button class="btn l" onclick="closeModal()">Cancel</button><button class=btn onclick="saveFood()">Save</button></div>`);
+      }
+      // Photo chhoti karke save karne layak banata hai
+      function uploadImage(inp, cb, max = 480) {
+        const f = inp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const k = Math.min(1, max / Math.max(im.width, im.height)),
+              c = document.createElement("canvas");
+            c.width = im.width * k;
+            c.height = im.height * k;
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+            cb(c.toDataURL("image/jpeg", 0.75));
+          };
+          im.onerror = () => toast("Invalid image");
+          im.src = r.result;
+        };
+        r.readAsDataURL(f);
+      }
+      // Food form ko check karke save karta hai
+      function saveFood() {
+        const n = $("#fn").value.trim(),
+          p = +$("#fp").value;
+        if (!n) return ($("#er").textContent = "Name is required.");
+        if (!(p > 0)) return ($("#er").textContent = "Enter a valid price.");
+        const h = $("#fh").value.trim() === "" ? 0 : +$("#fh").value;
+        if (h < 0 || (h > 0 && h >= p)) return ($("#er").textContent = "Half price, Full price se kam honi chahiye.");
+        const o = {
+          n,
+          c: $("#fc").value,
+          p,
+          h,
+          v: +$("#fv").value,
+          d: $("#fd").value.trim(),
+          e: $("#fe").value || "🍽️",
+          a: $("#fa").checked ? 1 : 0,
+          img: pendingImage || "",
+        };
+        if (window._id)
+          Object.assign(
+            appData.items.find((x) => x.id === window._id),
+            o,
+          );
+        else appData.items.push({ id: "i" + Date.now(), ...o });
+        save();
+        closeModal();
+        showFoodTab();
+        toast("Saved");
+      }
+      // Admin: categories
+      function showCategoryTab() {
+        $("#pane").innerHTML =
+          `<div class=row><input class=in id=nc placeholder="New category name"><button class=btn onclick="addCategory()">Add</button></div><div class=tbl>${appData.cats.map((c, k) => `<div class=li><b>${esc(c)}</b> <small>${appData.items.filter((i) => i.c === c).length} items</small><span><button class="btn sm s" onclick="openRenameCategory(${k})">Rename</button> <button class="btn sm r" onclick="deleteCategory(${k})">Delete</button></span></div>`).join("")}</div>`;
+      }
+      // Nayi category add karta hai
+      function addCategory() {
+        const v = $("#nc").value.trim();
+        if (!v) return toast("Enter a category name");
+        if (appData.cats.some((c) => c.toLowerCase() === v.toLowerCase()))
+          return toast("Category already exists");
+        appData.cats.push(v);
+        save();
+        showCategoryTab();
+      }
+      // Category ka naam badalne ka popup
+      function openRenameCategory(k) {
+        openModal(
+          `<h3>Rename category</h3><input class=in id=rn value="${esc(appData.cats[k])}"><div class=err id=er></div><br><button class=btn onclick="renameCategory(${k})">Save</button>`,
+        );
+      }
+      // Category rename karta hai
+      function renameCategory(k) {
+        const v = $("#rn").value.trim();
+        if (!v) return ($("#er").textContent = "Name required.");
+        appData.items.forEach((i) => {
+          if (i.c === appData.cats[k]) i.c = v;
+        });
+        appData.cats[k] = v;
+        save();
+        closeModal();
+        showCategoryTab();
+      }
+      // Category delete karta hai (khaali ho tabhi)
+      function deleteCategory(k) {
+        const c = appData.cats[k];
+        if (appData.items.some((i) => i.c === c)) return toast("Move or delete its food items first");
+        askConfirm('Delete category "' + esc(c) + '"?', () => {
+          appData.cats.splice(k, 1);
+          save();
+          showCategoryTab();
+        });
+      }
+      // QR ke andar jaane wala website link
+      function getBaseUrl() {
+        return (shop.base.trim() || location.href.split("#")[0]).replace(/#.*$/, "");
+      }
+      // Admin: QR codes banata hai
+      function showQrTab() {
+        const n = +shop.tables || 0;
+        $("#pane").innerHTML =
+          `<div class="tbl noprint"><div class=row><label style="margin:0">Number of tables</label><input class=in id=nt type=number min=1 max=200 value="${n}" style="width:100px"><button class=btn onclick="setTableCount()">Generate</button></div><p><small>QR opens: <b>${esc(getBaseUrl())}#table-01</b> (change base link in Settings if needed)</small></p><button class="btn s" onclick="downloadAllQr()">⬇ Download all PNG</button> <button class="btn s" onclick="window.print();toast('If print does not open, use Export → PDF on the artifact page')">🖨 Print all</button></div><div class=qg>${Array.from({ length: n }, (_, i) => `<div class=qc><b>${esc(shop.name)}</b><div class=q id=qr${i + 1}></div><div class=pr>Table ${pad(i + 1)}</div><button class="btn sm noprint" onclick="downloadQr(${i + 1})">Download PNG</button></div>`).join("")}</div>`;
+        for (let i = 1; i <= n; i++)
+          new QRCode($("#qr" + i), {
+            text: getBaseUrl() + "#table-" + pad(i),
+            width: 280,
+            height: 280,
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+      }
+      // Tables ki sankhya save karke QR dobara banata hai
+      function setTableCount() {
+        const v = Math.floor(+$("#nt").value);
+        if (!(v >= 1 && v <= 200)) return toast("Enter tables between 1 and 200");
+        shop.tables = v;
+        save();
+        showQrTab();
+      }
+      // Ek table ka QR (naam + table number ke saath) PNG image banata hai
+      function makeQrPng(n) {
+        const c = document.createElement("canvas");
+        c.width = 360;
+        c.height = 470;
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, 360, 470);
+        x.textAlign = "center";
+        x.fillStyle = "#3b2314";
+        x.font = "bold 26px Georgia";
+        x.fillText(shop.name, 180, 50, 330);
+        x.drawImage($("#qr" + n + " canvas"), 40, 75, 280, 280);
+        x.fillStyle = "#e8731a";
+        x.font = "bold 36px Georgia";
+        x.fillText("Table " + pad(n), 180, 408);
+        x.fillStyle = "#777";
+        x.font = "14px sans-serif";
+        x.fillText("Scan to view menu & order", 180, 440);
+        return new Promise((r) => c.toBlob(r, "image/png"));
+      }
+      // Ek table ka QR download karta hai
+      async function downloadQr(n, quiet) {
+        const b = await makeQrPng(n),
+          fn = "table-" + pad(n) + "-qr.png";
+        try {
+          const d = typeof claude !== "undefined" && (await claude.use("downloads"));
+          if (!d) throw 0;
+          await d.save({ filename: fn, data: b });
+          if (!quiet) toast("Saved " + fn);
+        } catch (e) {
+          if (!quiet)
+            openModal(
+              `<h3>Table ${pad(n)} QR</h3><p>Direct download isn't available here. Long-press (mobile) or right-click (desktop) the image and choose Save image.</p><img src="${URL.createObjectURL(b)}" style="width:100%;border-radius:12px">`,
+            );
+        }
+      }
+      // Saare tables ke QR download karta hai
+      async function downloadAllQr() {
+        for (let i = 1; i <= shop.tables; i++) await downloadQr(i, true);
+        toast("Download requested for all tables");
+      }
+      // Admin: restaurant ki settings
+      function showSettingsTab() {
+        const v = (k) => esc(shop[k]);
+        $("#pane").innerHTML =
+          `<div class=tbl><label>Restaurant name</label><input class=in id=s_name value="${v("name")}"><label>Logo</label><input type=file accept="image/*" class=in onchange="uploadImage(this,u=>{shop.logo=u;save();toast('Logo updated')},200)"><label>WhatsApp number (with country code, digits only, e.g. 919876543210)</label><input class=in id=s_wa value="${v("wa")}"><label>Address</label><input class=in id=s_addr value="${v("addr")}"><label>Contact phone</label><input class=in id=s_phone value="${v("phone")}"><label>Menu base link for QR (leave blank to use this page's link)</label><input class=in id=s_base value="${v("base")}" placeholder="https://..."><label>Admin login mobile number (10 digit)</label><input class=in id=s_adminPhone type=tel maxlength=10 value="${v("adminPhone")}"><label>Admin password</label><input class=in id=s_pass value="${v("pass")}"><div class=err id=er></div><br><button class=btn onclick="saveSettings()">Save Settings</button></div>`;
+      }
+      // Settings check karke save karta hai
+      function saveSettings() {
+        const g = (k) => $("#s_" + k).value.trim();
+        if (!g("name")) return ($("#er").textContent = "Restaurant name is required.");
+        if (!/^\d{8,15}$/.test(g("wa").replace(/\D/g, "")))
+          return ($("#er").textContent = "Enter a valid WhatsApp number (8–15 digits with country code).");
+        if (!/^\d{10}$/.test(g("adminPhone").replace(/\D/g, "")))
+          return ($("#er").textContent = "Admin mobile number 10 digit ka hona chahiye.");
+        if (g("pass").length < 4) return ($("#er").textContent = "Password must be at least 4 characters.");
+        if (g("base") && !/^https?:\/\//.test(g("base")))
+          return ($("#er").textContent = "Base link must start with http:// or https://");
+        Object.assign(shop, {
+          name: g("name"),
+          wa: g("wa").replace(/\D/g, ""),
+          addr: g("addr"),
+          phone: g("phone"),
+          base: g("base"),
+          adminPhone: g("adminPhone").replace(/\D/g, ""),
+          pass: g("pass"),
+        });
+        save();
+        toast("Settings saved");
+        showAdminPage();
+      }
+      // Cart me table chunne par upar ka table label bhi badalta hai
+      function setTableLabel(v) {
+        tableNo = v;
+        const e = $("#tb");
+        if (e) {
+          const s = e.querySelector("select");
+          if (s) s.value = tableNo;
+          else e.textContent = tableNo ? "Table " + tableNo : "Select table";
+        }
+      }
+      // Upar ke 3 dots wala menu kholta/band karta hai
+      function toggleDotsMenu() {
+        const m = $("#dm");
+        m.hidden = !m.hidden;
+      }
+      document.addEventListener("click", (e) => {
+        const m = $("#dm");
+        if (m && !m.hidden && !e.target.closest(".dots,#dm")) m.hidden = true;
+      });
+      handleRoute();
+      if (codeMenu.bad.length) toast("Menu line theek nahi: " + codeMenu.bad[0]);
+    </script>
+  </body>
+</html>
